@@ -1,0 +1,7 @@
+# your own scans and the scanner's cache stay out of the repository
+libraries/*
+!libraries/README.md
+cache/
+theme/out/
+__pycache__/
+*.pyc

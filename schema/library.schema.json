@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "brook-library-1",
+  "title": "Brook library file, schema 1",
+  "description": "What the scanner writes (brook_library_<host>.json) and the viewer reads. One record per plugin; every fact says where it came from.",
+  "type": "object",
+  "required": ["app", "schema", "scans", "plugins"],
+  "properties": {
+    "app": {"enum": ["brook"]},
+    "schema": {"enum": [1]},
+    "scans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["host", "os", "scanner", "started", "finished"],
+        "properties": {
+          "host": {"type": "string", "minLength": 1},
+          "os": {"type": "string"},
+          "mode": {"enum": ["quick", "deep"]},
+          "scanner": {"type": "string"},
+          "started": {"type": "string"},
+          "finished": {"type": "string"},
+          "roots": {
+            "type": "array",
+            "items": {"type": "object", "required": ["path", "exists", "found"],
+                      "properties": {"path": {"type": "string"}, "why": {"type": "string"}, "exists": {"type": "boolean"}, "found": {"type": "integer", "minimum": 0}}}
+          },
+          "fl_database": {"type": ["string", "null"]},
+          "files": {"type": "integer", "minimum": 0},
+          "plugins": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "plugins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "vendor", "kind", "formats", "bitness", "version", "sources", "categories", "tags", "fl", "locations"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[^\\sA-Z][^A-Z]*$", "$comment": "lower-case name key; '~maker' is added when two makers share a name"},
+          "name": {"type": "string", "minLength": 1},
+          "vendor": {"type": ["string", "null"]},
+          "kind": {"enum": ["instrument", "effect", "unknown"]},
+          "formats": {"type": "array", "items": {"enum": ["FL", "VST2", "VST3", "CLAP", "LV2", "AU"]}},
+          "bitness": {"type": "array", "items": {"enum": [32, 64]}},
+          "version": {"type": ["string", "null"]},
+          "sources": {"type": "object", "properties": {
+            "vendor": {"type": ["string", "null"]}, "kind": {"type": ["string", "null"]}, "version": {"type": ["string", "null"]}}},
+          "categories": {"type": "array", "items": {"type": "object", "required": ["value", "from"],
+            "properties": {"value": {"type": "string"}, "from": {"type": "string"}}}},
+          "tags": {"type": "array", "items": {"type": "object", "required": ["tag", "trust", "from"],
+            "properties": {"tag": {"type": "string"}, "trust": {"enum": ["mine", "exact", "sniffed", "known", "guessed"]}, "from": {"type": "string"}}}},
+          "fl": {"type": "object", "required": ["in_database"], "properties": {
+            "in_database": {"type": "boolean"}, "favourite": {"type": "boolean"}, "folder": {"type": ["string", "null"]}}},
+          "locations": {
+            "type": "array", "minItems": 1,
+            "items": {"type": "object", "required": ["host", "format", "path"],
+              "properties": {
+                "host": {"type": "string"},
+                "format": {"enum": ["FL", "VST2", "VST3", "CLAP", "LV2", "AU"]},
+                "path": {"type": ["string", "null"]},
+                "bitness": {"type": ["integer", "null"]},
+                "size": {"type": ["integer", "null"]},
+                "mtime": {"type": ["string", "null"]},
+                "version": {"type": ["string", "null"]},
+                "missing": {"type": "boolean"},
+                "archs": {"type": "array", "items": {"type": "string"}}}}
+          },
+          "usage": {"type": ["object", "null"]},
+          "thumb": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}
